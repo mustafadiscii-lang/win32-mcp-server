@@ -1,5 +1,6 @@
 """Typed argument readers for tool handlers."""
 
+import math
 from typing import Any, TypeVar
 
 from ..config import config
@@ -92,8 +93,10 @@ def get_float(
         raise ToolError(f"Argument '{key}' must be a number")
     try:
         parsed = float(value)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ToolError(f"Argument '{key}' must be a number") from exc
+    if not math.isfinite(parsed):
+        raise ToolError(f"'{key}' must be a finite number.")
     _check_range(key, parsed, min_value, max_value)
     return parsed
 
